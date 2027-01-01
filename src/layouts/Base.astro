@@ -2,17 +2,16 @@
 import { Font } from 'astro:assets';
 import '../styles/site.css';
 import { ads as adConfig } from '../lib/ads.ts';
+import { series, seriesAt } from '../lib/series.ts';
 type Props = { title?: string; description: string; ads?: boolean };
 const { title, description, ads = false } = Astro.props;
 const client = ads ? adConfig.adsenseClient : null;
 const full = title ? `${title}｜現場あるある` : '現場あるある｜職場の「あるある」を1分の物語に';
 const here = Astro.url.pathname;
-const nav = [
-  ['/', '全話'],
-  ['/clues/', '手がかり'],
-  ['/people/', '人物'],
-  ['/credits/', 'クレジット'],
-] as const;
+const nav = seriesAt(here)?.nav ?? [
+  ['/', 'フロア案内'],
+  ...series.map((s) => [`/${s.slug}/`, s.room] as const),
+];
 ---
 
 <!doctype html>
@@ -67,7 +66,7 @@ const nav = [
         <a href="https://semantictime.net/">semantictime.net</a> の姉妹サイト
       </p>
       <p>
-        <a href="/privacy/">プライバシーと広告</a>
+        <a href="/credits/">クレジット</a> <a href="/privacy/">プライバシーと広告</a>
       </p>
     </footer>
     {client && adConfig.adsenseSlot && <script is:inline src="/ads.js" defer />}

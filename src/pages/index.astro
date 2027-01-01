@@ -1,105 +1,74 @@
 ---
 import { Image } from 'astro:assets';
-import hero from '../assets/hero.jpg';
+import it from '../assets/hero.jpg';
+import EpisodeList from '../components/EpisodeList.astro';
 import Base from '../layouts/Base.astro';
 import { channel, episodes } from '../lib/episodes.ts';
+import { series } from '../lib/series.ts';
 const list = episodes(import.meta.env.PUBLIC_SHOW_DRAFTS === '1');
-const thumbs = import.meta.glob<{ default: ImageMetadata }>('../assets/thumbs/*.jpg', {
-  eager: true,
-});
-const thumb = (n: number) =>
-  thumbs[`../assets/thumbs/ep${String(n).padStart(2, '0')}.jpg`]!.default;
+const latest = list.toReversed().slice(0, 5);
+const photo: Record<string, ImageMetadata> = { it };
 ---
 
-<Base description="「何もしてないのに壊れた」「前と同じで」。職場でよくある出来事を、1話1分の連続物語にしています。">
-  <section class="hero" id="hero">
-    <Image
-      src={hero}
-      alt="サーバー室の奥にある古いサーバー。「絶対に切るな 田中」と書いた紙が貼ってある"
-      widths={[800, 1280, 1920]}
-      sizes="100vw"
-      loading="eager"
-      fetchpriority="high"
-    />
-    <div class="hero-text">
-      <p class="series">シーズン1　IT の現場</p>
-      <h1>
-        そのサーバー、
-        <br />
-        切るな。
-      </h1>
-      <p class="premise">五年前に辞めた人が、毎晩三時に会社へ入ってくる。</p>
-      <button type="button" id="power" aria-pressed="false">
-        電源を切ってみる
-      </button>
-      <p class="result" id="result" role="status"></p>
-    </div>
-  </section>
-
-  <section class="wrap" aria-labelledby="all">
-    <h2 id="all">全話</h2>
-    {(channel.matome || channel.youtube || channel.tiktok) && (
-      <p class="watch">
-        {channel.matome && (
-          <a href={`https://www.youtube.com/watch?v=${channel.matome}`}>10話をまとめて見る</a>
-        )}
-        {channel.youtube && (
-          <a class="sub" href={channel.youtube}>
-            YouTube チャンネル
-          </a>
-        )}
-        {channel.tiktok && (
-          <a class="sub" href={channel.tiktok}>
-            TikTok
-          </a>
-        )}
-      </p>
-    )}
-    {list.length === 0 ? (
-      <p>第1話は、まもなく公開します。</p>
-    ) : (
-      <ol class="eps">
-        {list.map((e) => (
-          <li>
-            <a href={`/it/${e.n}/`}>
-              <Image
-                src={thumb(e.n)}
-                alt=""
-                widths={[240, 480]}
-                sizes="(max-width: 600px) 44vw, 210px"
-              />
-              <span class="no">第{e.n}話</span>
-              <span class="t">{e.title}</span>
-            </a>
+<Base description="「何もしてないのに壊れた」「前と同じで」。いろいろな職場でよくある出来事を、1話1分の物語にしています。">
+  <section class="lobby">
+    <div class="lobby-in">
+      <div>
+        <h1>
+          どの職場にも、
+          <br />
+          ある。
+        </h1>
+        <p>
+          いろいろな現場の「あるある」を、
+          <br />
+          1話1分の物語にしています。
+        </p>
+      </div>
+      <div class="guide">
+        <h2>フロア案内</h2>
+        <ul>
+          {series.map((s) => (
+            <li>
+              <a href={`/${s.slug}/`}>
+                <span class="floor">{s.floor}</span>
+                <span class="room">
+                  {s.room}
+                  <strong>{s.title}</strong>
+                  <span>{s.premise}</span>
+                </span>
+                <Image
+                  src={photo[s.slug]!}
+                  alt=""
+                  widths={[320, 640]}
+                  sizes="(max-width: 600px) 90vw, 240px"
+                  loading="eager"
+                />
+              </a>
+            </li>
+          ))}
+          <li class="vacant">
+            <span class="floor">1F</span>
+            <span class="room">空室</span>
+            <div class="sticky small">
+              <h2>次は、どの現場？</h2>
+              <p>あなたの「あるある」を、動画のコメント欄で教えてください。</p>
+            </div>
           </li>
-        ))}
-      </ol>
-    )}
-  </section>
-
-  <section class="wrap next" aria-labelledby="your">
-    <div class="sticky">
-      <h2 id="your">
-        あなたの現場の
-        <br />
-        「あるある」は？
-      </h2>
-      <p>動画のコメント欄で教えてください。次のシーズンは、IT 以外の現場へ広げていきます。</p>
+        </ul>
+      </div>
     </div>
   </section>
+  {(latest.length > 0 || channel.youtube || channel.tiktok) && (
+    <section class="wrap" aria-labelledby="new">
+      <h2 id="new">新しい話</h2>
+      <EpisodeList list={latest} />
+      {(channel.youtube || channel.tiktok) && (
+        <p class="watch">
+          {channel.youtube && <a href={channel.youtube}>YouTube チャンネル</a>}
+          {channel.tiktok && <a href={channel.tiktok}>TikTok</a>}
+        </p>
+      )}
+    </section>
+  )}
 </Base>
-
-<script>
-  const hero = document.getElementById('hero');
-  const button = document.getElementById('power');
-  const result = document.getElementById('result');
-  button?.addEventListener('click', () => {
-    const off = hero?.classList.toggle('off') ?? false;
-    button.setAttribute('aria-pressed', String(off));
-    button.textContent = off ? 'あわてて電源を入れる' : '電源を切ってみる';
-    if (result)
-      result.textContent = off
-        ? '入口のドアが開きません。券売機も止まりました。社長はトイレから出られません。'
-        : '全部、直りました。張り紙は、二枚になりました。';
-  });
-</script>

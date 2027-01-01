@@ -42,7 +42,7 @@ jobs:
         run: npx wrangler deploy --config wrangler.jsonc
       - name: Smoke test
         run: |
-          for path in / /clues/ /people/ /credits/ /sitemap-index.xml /robots.txt; do
+          for path in / /it/ /it/clues/ /it/people/ /credits/ /sitemap-index.xml /robots.txt; do
             code="$(curl -s -o /dev/null -w '%{http_code}' "https://genba.semantictime.net${path}")"
             echo "${path} ${code}"
             [ "$code" = "200" ]

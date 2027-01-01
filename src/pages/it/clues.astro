@@ -1,6 +1,6 @@
 ---
-import Base from '../layouts/Base.astro';
-import { episodes } from '../lib/episodes.ts';
+import Base from '../../layouts/Base.astro';
+import { episodes } from '../../lib/episodes.ts';
 const list = episodes(import.meta.env.PUBLIC_SHOW_DRAFTS === '1');
 ---
 
