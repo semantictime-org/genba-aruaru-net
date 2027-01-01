@@ -1,0 +1,74 @@
+---
+import { Image } from 'astro:assets';
+import hero from '../../assets/hero.jpg';
+import EpisodeList from '../../components/EpisodeList.astro';
+import Base from '../../layouts/Base.astro';
+import { channel, episodes } from '../../lib/episodes.ts';
+const list = episodes(import.meta.env.PUBLIC_SHOW_DRAFTS === '1');
+---
+
+<Base
+  title="そのサーバー、切るな。"
+  description="五年前に辞めた人が、毎晩三時に会社へ入ってくる。IT の現場の「あるある」を、1話1分の連続物語で。"
+>
+  <section class="hero" id="hero">
+    <Image
+      src={hero}
+      alt="サーバー室の奥にある古いサーバー。「絶対に切るな 田中」と書いた紙が貼ってある"
+      widths={[800, 1280, 1920]}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
+    />
+    <div class="hero-text">
+      <p class="series">シーズン1　IT の現場</p>
+      <h1>
+        そのサーバー、
+        <br />
+        切るな。
+      </h1>
+      <p class="premise">五年前に辞めた人が、毎晩三時に会社へ入ってくる。</p>
+      <button type="button" id="power" aria-pressed="false">
+        電源を切ってみる
+      </button>
+      <p class="result" id="result" role="status"></p>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="all">
+    <h2 id="all">全話</h2>
+    {(channel.matome || channel.youtube || channel.tiktok) && (
+      <p class="watch">
+        {channel.matome && (
+          <a href={`https://www.youtube.com/watch?v=${channel.matome}`}>10話をまとめて見る</a>
+        )}
+        {channel.youtube && (
+          <a class="sub" href={channel.youtube}>
+            YouTube チャンネル
+          </a>
+        )}
+        {channel.tiktok && (
+          <a class="sub" href={channel.tiktok}>
+            TikTok
+          </a>
+        )}
+      </p>
+    )}
+    {list.length === 0 ? <p>第1話は、まもなく公開します。</p> : <EpisodeList list={list} />}
+  </section>
+</Base>
+
+<script>
+  const hero = document.getElementById('hero');
+  const button = document.getElementById('power');
+  const result = document.getElementById('result');
+  button?.addEventListener('click', () => {
+    const off = hero?.classList.toggle('off') ?? false;
+    button.setAttribute('aria-pressed', String(off));
+    button.textContent = off ? 'あわてて電源を入れる' : '電源を切ってみる';
+    if (result)
+      result.textContent = off
+        ? '入口のドアが開きません。券売機も止まりました。社長はトイレから出られません。'
+        : '全部、直りました。張り紙は、二枚になりました。';
+  });
+</script>

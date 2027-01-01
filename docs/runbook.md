@@ -25,6 +25,12 @@ python tools/publish_link.py channel --youtube <チャンネルの URL> --tiktok
 
 片方だけでもよい。終わったら `content/ep01` のようなブランチで push する。
 
+## ジャンルを増やす
+
+- トップはフロア案内。1つのジャンルが1つの階になる。
+- `src/lib/series.ts` に階を1つ足し、`src/pages/<slug>/` にそのジャンルのページを作る。トップの写真は `src/pages/index.astro` の `photo` に足す。
+- 各話のデータ（`episodes.json`）と `EpisodeList` は今は IT だけ。2つ目のジャンルを足すときに、話ごとのジャンルを持たせる。
+
 ## 広告を入れる
 
 - `src/data/ads.json` に、AdSense の番号（`ca-pub-…`）と広告枠の番号を書く。枠は各話のページの読み物の下にだけ出る。

@@ -222,12 +222,6 @@ img {
   margin-top: 0.2rem;
   line-height: 1.4;
 }
-.next {
-  padding-top: 0.5rem;
-}
-.next .sticky {
-  margin-inline: auto;
-}
 
 .ep {
   display: grid;
@@ -535,4 +529,122 @@ footer a {
 }
 .note blockquote p {
   white-space: pre-line;
+}
+
+.lobby {
+  background: var(--night);
+  color: #fff;
+}
+.lobby-in {
+  max-width: 68rem;
+  margin-inline: auto;
+  padding: 4rem 1.25rem 5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  gap: 3rem;
+  align-items: center;
+}
+.lobby h1 {
+  font-size: clamp(2.5rem, 1.6rem + 2.2vw, 3.4rem);
+  white-space: nowrap;
+  line-height: 1.2;
+}
+.lobby h1 + p {
+  margin-top: 1.25rem;
+  max-width: 18em;
+}
+.guide {
+  background: var(--paper);
+  color: var(--ink);
+  border: 10px solid #9aa7bb;
+}
+.guide > h2 {
+  background: var(--wall);
+  color: #fff;
+  font-size: 1.2rem;
+  padding: 0.6rem 1.25rem;
+}
+.guide ul {
+  list-style: none;
+  padding: 0;
+}
+.guide li > a,
+.vacant {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr) 11rem;
+  gap: 1.25rem;
+  align-items: center;
+  padding: 1.25rem;
+}
+.guide li > a {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 2px solid var(--line);
+}
+.guide li > a:hover {
+  background: #fff;
+}
+.guide li > a:hover strong {
+  text-decoration: underline;
+}
+.floor {
+  font: 400 2.3rem/1 var(--font-pen);
+  color: var(--red);
+}
+.room {
+  font-weight: 700;
+}
+.room strong {
+  display: block;
+  font: 400 1.5rem/1.35 var(--font-pen);
+  margin-block: 0.15rem 0.4rem;
+}
+.room span {
+  display: block;
+  font-weight: 400;
+  line-height: 1.6;
+}
+.guide img {
+  width: 100%;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+  object-position: 62% 50%;
+  border-radius: 4px;
+}
+.vacant {
+  grid-template-columns: 3.5rem minmax(0, 1fr) minmax(0, 15rem);
+}
+.vacant > .floor,
+.vacant > .room {
+  color: #55607a;
+}
+.vacant .sticky.small {
+  margin: 0;
+}
+.vacant .sticky.small h2 {
+  font: 400 1.35rem/1.4 var(--font-pen);
+}
+.vacant .sticky.small p {
+  font: 400 0.95rem/1.6 var(--font-body);
+}
+@media (max-width: 800px) {
+  .lobby-in {
+    grid-template-columns: 1fr;
+    padding-block: 2.5rem 3rem;
+    gap: 2rem;
+  }
+}
+@media (max-width: 600px) {
+  .guide li > a,
+  .vacant {
+    grid-template-columns: 3rem minmax(0, 1fr);
+    gap: 1rem;
+  }
+  .guide li > a img {
+    grid-column: 1 / -1;
+    aspect-ratio: 16/9;
+  }
+  .vacant .sticky {
+    grid-column: 1 / -1;
+  }
 }

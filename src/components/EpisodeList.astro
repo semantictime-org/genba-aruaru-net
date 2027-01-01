@@ -1,0 +1,23 @@
+---
+import { Image } from 'astro:assets';
+import type { Episode } from '../lib/episodes.ts';
+type Props = { list: readonly Episode[] };
+const { list } = Astro.props;
+const thumbs = import.meta.glob<{ default: ImageMetadata }>('../assets/thumbs/*.jpg', {
+  eager: true,
+});
+const thumb = (n: number) =>
+  thumbs[`../assets/thumbs/ep${String(n).padStart(2, '0')}.jpg`]!.default;
+---
+
+<ul class="eps">
+  {list.map((e) => (
+    <li>
+      <a href={`/it/${e.n}/`}>
+        <Image src={thumb(e.n)} alt="" widths={[240, 480]} sizes="(max-width: 600px) 44vw, 210px" />
+        <span class="no">第{e.n}話</span>
+        <span class="t">{e.title}</span>
+      </a>
+    </li>
+  ))}
+</ul>
