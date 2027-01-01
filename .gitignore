@@ -1,0 +1,16 @@
+.tmp/
+reports/
+research_notes/
+.env*
+.claude/settings.local.json
+node_modules/
+dist/
+.astro/
+coverage/
+
+# Playwright
+test-results/
+playwright-report/
+
+# wrangler の作業用フォルダ
+.wrangler/

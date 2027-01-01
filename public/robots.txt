@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://genba.semantictime.net/sitemap-index.xml

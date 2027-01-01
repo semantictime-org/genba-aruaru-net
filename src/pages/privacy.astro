@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import { ads } from '../lib/ads.ts';
+const hasAffiliate = Object.values(ads.affiliate).some((a) => a.length > 0);
+---
+
+<Base title="プライバシーと広告" description="このサイトが集める情報と、広告の扱いについて。">
+  <section class="wrap text">
+    <h1>プライバシーと広告</h1>
+    <h2>集める情報</h2>
+    <p>このサイトには、会員登録や入力欄はありません。名前や連絡先を集めることはありません。</p>
+    <h2>動画の再生</h2>
+    <p>
+      「ここで再生する」を押すと、YouTube の動画を読み込みます。押すまでは、YouTube
+      との通信はしません。再生したあとの情報の扱いは、
+      <a href="https://policies.google.com/privacy?hl=ja">Google のプライバシーポリシー</a>
+      にしたがいます。
+    </p>
+    <h2>広告</h2>
+    {ads.adsenseClient ? (
+      <>
+        <p>
+          このサイトは、第三者が配信する広告サービス「Google AdSense」を使っています。Google
+          などの第三者配信事業者は、Cookie
+          を使って、このサイトや他のサイトに過去にアクセスした情報にもとづいた広告を出します。
+        </p>
+        <p>
+          Google が広告 Cookie を使うことで、Google
+          とそのパートナーは、このサイトや他のサイトへのアクセス情報にもとづいた広告を出せます。
+          <a href="https://adssettings.google.com/?hl=ja">広告設定</a>
+          で、自分向けに選ばれた広告を止められます。第三者配信事業者の Cookie は、
+          <a href="https://www.aboutads.info/">aboutads.info</a> でも止められます。
+        </p>
+      </>
+    ) : (
+      <p>今は、第三者が配信する広告を出していません。</p>
+    )}
+    {hasAffiliate && (
+      <p>
+        商品やサービスの紹介には、購入などに応じて紹介料を受け取る広告（アフィリエイト）を含みます。広告には「広告」と書いています。
+      </p>
+    )}
+  </section>
+</Base>

@@ -1,0 +1,42 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import minato from '../assets/people/minato.jpg';
+import kaname from '../assets/people/kaname.jpg';
+import kacho from '../assets/people/kacho.jpg';
+import shacho from '../assets/people/shacho.jpg';
+import keiri from '../assets/people/keiri.jpg';
+const people = [
+  [minato, 'ミナト', '情シスの新人。頼まれると断れない。赤いマフラーは室内でも外さない。'],
+  [kaname, 'カナメ先輩', 'だいたい何でも知っている。ただし、聞かれるまで教えない。'],
+  [kacho, '課長', '口ぐせは「ちょっといい？」。パスワードの置き場所に自信がある。'],
+  [shacho, '社長', '親切で行動が早い。そのせいで、ときどき会社が止まる。'],
+  [keiri, '経理の人', '数字が合わないと、すぐ来る。丸い字を書く。'],
+] as const;
+---
+
+<Base title="人物" description="「そのサーバー、切るな。」に出てくる人たち。">
+  <section class="wrap">
+    <h1>会社の人たち</h1>
+    <ul class="people">
+      {people.map(([img, name, text]) => (
+        <li>
+          <Image src={img} alt={name} widths={[200, 400]} sizes="200px" />
+          <div>
+            <h2>{name}</h2>
+            <p>{text}</p>
+          </div>
+        </li>
+      ))}
+      <li>
+        <div class="unknown" role="img" aria-label="写真なし">
+          ？
+        </div>
+        <div>
+          <h2>田中さん</h2>
+          <p>五年前に辞めた。写真は残っていない。毎晩三時にログインしている。</p>
+        </div>
+      </li>
+    </ul>
+  </section>
+</Base>

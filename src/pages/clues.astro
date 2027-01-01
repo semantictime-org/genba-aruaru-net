@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import { episodes } from '../lib/episodes.ts';
+const list = episodes(import.meta.env.PUBLIC_SHOW_DRAFTS === '1');
+---
+
+<Base
+  title="田中さんの手がかり"
+  description="各話の最後に残った手がかりのまとめ。ネタバレがあります。"
+>
+  <section class="wrap">
+    <h1>田中さんの手がかり</h1>
+    <p class="lead">各話の結末にふれます。見た話だけ、めくってください。</p>
+    {list.length === 0 && <p>手がかりは、第1話の公開のあとに並びます。</p>}
+    <div class="board">
+      {list.map((e) => (
+        <details>
+          <summary>
+            第{e.n}話<span>{e.aruaru}</span>
+          </summary>
+          <p>{e.clue}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+</Base>

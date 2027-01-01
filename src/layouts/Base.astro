@@ -1,0 +1,75 @@
+---
+import { Font } from 'astro:assets';
+import '../styles/site.css';
+import { ads as adConfig } from '../lib/ads.ts';
+type Props = { title?: string; description: string; ads?: boolean };
+const { title, description, ads = false } = Astro.props;
+const client = ads ? adConfig.adsenseClient : null;
+const full = title ? `${title}｜現場あるある` : '現場あるある｜職場の「あるある」を1分の物語に';
+const here = Astro.url.pathname;
+const nav = [
+  ['/', '全話'],
+  ['/clues/', '手がかり'],
+  ['/people/', '人物'],
+  ['/credits/', 'クレジット'],
+] as const;
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{full}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(here, Astro.site)} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content={full} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL('/og.jpg', Astro.site)} />
+    {adConfig.adsenseClient && (
+      <meta name="google-adsense-account" content={adConfig.adsenseClient} />
+    )}
+    {client && (
+      <script
+        is:inline
+        async
+        src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${client}`}
+        crossorigin="anonymous"
+      />
+    )}
+    <meta name="twitter:card" content="summary_large_image" />
+    <Font cssVariable="--font-pen" />
+    <Font cssVariable="--font-body" />
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      本文へ
+    </a>
+    <header class="bar">
+      <a class="brand" href="/">
+        現場あるある
+      </a>
+      <nav aria-label="主なページ">
+        {nav.map(([href, label]) => (
+          <a href={href} aria-current={here === href ? 'page' : undefined}>
+            {label}
+          </a>
+        ))}
+      </nav>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer>
+      <p>実際の職場でよくある話を参考にした、架空の物語です。</p>
+      <p>
+        <a href="https://semantictime.net/">semantictime.net</a> の姉妹サイト
+      </p>
+      <p>
+        <a href="/privacy/">プライバシーと広告</a>
+      </p>
+    </footer>
+    {client && adConfig.adsenseSlot && <script is:inline src="/ads.js" defer />}
+  </body>
+</html>

@@ -1,0 +1,17 @@
+---
+import { affiliateFor } from '../lib/ads.ts';
+type Props = { n: number };
+const items = affiliateFor(Astro.props.n);
+---
+
+{items.map((a) => (
+  <aside class="aff" aria-label="広告">
+    <p class="label">広告</p>
+    <p>
+      <a href={a.url} rel="sponsored nofollow noopener">
+        {a.title}
+      </a>
+    </p>
+    <p>{a.text}</p>
+  </aside>
+))}

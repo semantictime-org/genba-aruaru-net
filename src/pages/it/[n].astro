@@ -1,0 +1,106 @@
+---
+import { Image } from 'astro:assets';
+import AdSlot from '../../components/AdSlot.astro';
+import Affiliate from '../../components/Affiliate.astro';
+import Watch from '../../components/Watch.astro';
+import Base from '../../layouts/Base.astro';
+import { affiliateFor } from '../../lib/ads.ts';
+import { episodes, type Episode } from '../../lib/episodes.ts';
+import type { MarkdownInstance } from 'astro';
+
+export const getStaticPaths = () => {
+  const list = episodes(import.meta.env.PUBLIC_SHOW_DRAFTS === '1');
+  return list.map((ep, i) => ({
+    params: { n: String(ep.n) },
+    props: { ep, prev: list[i - 1], next: list[i + 1] },
+  }));
+};
+type Props = { ep: Episode; prev?: Episode; next?: Episode };
+const { ep, prev, next } = Astro.props;
+const key = `ep${String(ep.n).padStart(2, '0')}`;
+const thumbs = import.meta.glob<{ default: ImageMetadata }>('../../assets/thumbs/*.jpg', {
+  eager: true,
+});
+const notes = import.meta.glob<MarkdownInstance<Record<string, string>>>('../../articles/*.md', {
+  eager: true,
+});
+const img = thumbs[`../../assets/thumbs/${key}.jpg`]!.default;
+const Note = notes[`../../articles/${key}.md`]!.Content;
+const video = ep.short && {
+  '@context': 'https://schema.org',
+  '@type': 'VideoObject',
+  name: ep.title,
+  description: ep.lead,
+  thumbnailUrl: new URL(img.src, Astro.site).href,
+  uploadDate: ep.date,
+  embedUrl: `https://www.youtube-nocookie.com/embed/${ep.short}`,
+};
+---
+
+<Base title={`第${ep.n}話 ${ep.title}`} description={ep.lead} ads>
+  {video && <script is:inline type="application/ld+json" set:html={JSON.stringify(video)} />}
+  {affiliateFor(ep.n).length > 0 && (
+    <p class="disclose">このページには広告（アフィリエイト）が含まれます。</p>
+  )}
+  <article class="wrap ep">
+    <div class="player" data-video={ep.short}>
+      <Image
+        src={img}
+        alt={`第${ep.n}話の一場面`}
+        widths={[360, 720]}
+        sizes="(max-width: 800px) 80vw, 360px"
+        loading="eager"
+      />
+      {ep.short && <button type="button">ここで再生する</button>}
+    </div>
+    <div>
+      <p class="no">第{ep.n}話</p>
+      <h1>{ep.title}</h1>
+      <p class="lead">{ep.lead}</p>
+      <Watch ep={ep} />
+      <div class="sticky small">
+        <h2>この話の「あるある」</h2>
+        <p>{ep.aruaru}</p>
+      </div>
+      <p class="ask">{ep.question}</p>
+      <details>
+        <summary>最後に残った手がかり（ネタバレ）</summary>
+        <p>{ep.clue}</p>
+      </details>
+    </div>
+  </article>
+  <section class="paper">
+    <div class="note">
+      <p class="kicker">現場で起きたら</p>
+      <Note />
+      <Affiliate n={ep.n} />
+      {ep.source && (
+        <section class="src">
+          <h2>この話の参考にした公開の話</h2>
+          <p>{ep.source.note}</p>
+          <p>
+            <a href={ep.source.url}>{ep.source.label}</a>
+          </p>
+        </section>
+      )}
+      <AdSlot />
+    </div>
+  </section>
+  <nav class="wrap pager" aria-label="前後の話">
+    {prev ? <a href={`/it/${prev.n}/`}>前の話：{prev.title}</a> : <span />}
+    {next ? <a href={`/it/${next.n}/`}>次の話：{next.title}</a> : <span />}
+  </nav>
+</Base>
+
+<script>
+  // 押すまで YouTube を読み込まない
+  const box = document.querySelector<HTMLElement>('.player[data-video]');
+  box?.querySelector('button')?.addEventListener('click', () => {
+    const f = document.createElement('iframe');
+    f.src = `https://www.youtube-nocookie.com/embed/${box.dataset['video']}?autoplay=1`;
+    f.title = '動画';
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.referrerPolicy = 'strict-origin-when-cross-origin';
+    box.replaceChildren(f);
+  });
+</script>

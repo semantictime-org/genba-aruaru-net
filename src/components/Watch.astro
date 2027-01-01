@@ -1,0 +1,20 @@
+---
+import { channel, matomeUrl, type Episode } from '../lib/episodes.ts';
+type Props = { ep: Episode };
+const { ep } = Astro.props;
+const any = ep.short || ep.tiktok;
+---
+
+{any ? (
+  <p class="watch">
+    {ep.short && <a href={`https://www.youtube.com/shorts/${ep.short}`}>YouTube で見る</a>}
+    {ep.tiktok && <a href={ep.tiktok}>TikTok で見る</a>}
+    {channel.matome && (
+      <a class="sub" href={matomeUrl(channel.matome, ep.matomeAt)}>
+        まとめ版でこの話から見る
+      </a>
+    )}
+  </p>
+) : (
+  <p class="soon">公開前（試作の表示）</p>
+)}

@@ -1,0 +1,16 @@
+---
+import { ads } from '../lib/ads.ts';
+---
+
+{ads.adsenseClient && ads.adsenseSlot && (
+  <aside class="ad" aria-label="広告">
+    <p>広告</p>
+    <ins
+      class="adsbygoogle"
+      data-ad-client={ads.adsenseClient}
+      data-ad-slot={ads.adsenseSlot}
+      data-ad-format="auto"
+      data-full-width-responsive="true"
+    />
+  </aside>
+)}

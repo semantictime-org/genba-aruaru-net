@@ -1,0 +1,105 @@
+---
+import { Image } from 'astro:assets';
+import hero from '../assets/hero.jpg';
+import Base from '../layouts/Base.astro';
+import { channel, episodes } from '../lib/episodes.ts';
+const list = episodes(import.meta.env.PUBLIC_SHOW_DRAFTS === '1');
+const thumbs = import.meta.glob<{ default: ImageMetadata }>('../assets/thumbs/*.jpg', {
+  eager: true,
+});
+const thumb = (n: number) =>
+  thumbs[`../assets/thumbs/ep${String(n).padStart(2, '0')}.jpg`]!.default;
+---
+
+<Base description="「何もしてないのに壊れた」「前と同じで」。職場でよくある出来事を、1話1分の連続物語にしています。">
+  <section class="hero" id="hero">
+    <Image
+      src={hero}
+      alt="サーバー室の奥にある古いサーバー。「絶対に切るな 田中」と書いた紙が貼ってある"
+      widths={[800, 1280, 1920]}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
+    />
+    <div class="hero-text">
+      <p class="series">シーズン1　IT の現場</p>
+      <h1>
+        そのサーバー、
+        <br />
+        切るな。
+      </h1>
+      <p class="premise">五年前に辞めた人が、毎晩三時に会社へ入ってくる。</p>
+      <button type="button" id="power" aria-pressed="false">
+        電源を切ってみる
+      </button>
+      <p class="result" id="result" role="status"></p>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="all">
+    <h2 id="all">全話</h2>
+    {(channel.matome || channel.youtube || channel.tiktok) && (
+      <p class="watch">
+        {channel.matome && (
+          <a href={`https://www.youtube.com/watch?v=${channel.matome}`}>10話をまとめて見る</a>
+        )}
+        {channel.youtube && (
+          <a class="sub" href={channel.youtube}>
+            YouTube チャンネル
+          </a>
+        )}
+        {channel.tiktok && (
+          <a class="sub" href={channel.tiktok}>
+            TikTok
+          </a>
+        )}
+      </p>
+    )}
+    {list.length === 0 ? (
+      <p>第1話は、まもなく公開します。</p>
+    ) : (
+      <ol class="eps">
+        {list.map((e) => (
+          <li>
+            <a href={`/it/${e.n}/`}>
+              <Image
+                src={thumb(e.n)}
+                alt=""
+                widths={[240, 480]}
+                sizes="(max-width: 600px) 44vw, 210px"
+              />
+              <span class="no">第{e.n}話</span>
+              <span class="t">{e.title}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    )}
+  </section>
+
+  <section class="wrap next" aria-labelledby="your">
+    <div class="sticky">
+      <h2 id="your">
+        あなたの現場の
+        <br />
+        「あるある」は？
+      </h2>
+      <p>動画のコメント欄で教えてください。次のシーズンは、IT 以外の現場へ広げていきます。</p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const hero = document.getElementById('hero');
+  const button = document.getElementById('power');
+  const result = document.getElementById('result');
+  button?.addEventListener('click', () => {
+    const off = hero?.classList.toggle('off') ?? false;
+    button.setAttribute('aria-pressed', String(off));
+    button.textContent = off ? 'あわてて電源を入れる' : '電源を切ってみる';
+    if (result)
+      result.textContent = off
+        ? '入口のドアが開きません。券売機も止まりました。社長はトイレから出られません。'
+        : '全部、直りました。張り紙は、二枚になりました。';
+  });
+</script>
