@@ -2,6 +2,8 @@
 
 ## 最初の1回（人が行う）
 
+2027-01-01 に設定ずみ。作り直すときのために残す。公開を始めるときは `DEPLOY_PAUSED` を `false` にして、deploy を手動で1回動かす。
+
 1. Cloudflare のダッシュボードで Worker `genba` を作り、その Worker 専用のトークンを作る。
 2. Domains で `genba.semantictime.net` を Worker `genba` に付ける。
 3. GitHub の Environment `production` に `CLOUDFLARE_API_TOKEN_PROD`（secret）と `CLOUDFLARE_ACCOUNT_ID`（variable）を置く。
