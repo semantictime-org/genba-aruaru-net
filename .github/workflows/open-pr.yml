@@ -1,0 +1,48 @@
+name: open-pr
+
+# content/* か fix/* を push したら、GitHub App の名前で PR を作り、検査に通れば自動で取り込む。
+# 人の承認は待たない。
+on:
+  push:
+    branches:
+      - 'content/**'
+      - 'fix/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: open-pr-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  open-pr:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.BOT_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}
+
+      - name: Create PR if not exists
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          existing="$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state open --json number --jq '.[].number')"
+          if [ -n "$existing" ]; then
+            echo "PR #$existing already exists for $BRANCH"
+            exit 0
+          fi
+          title="$(git log -1 --format=%s)"
+          gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$BRANCH" \
+            --title "$title" --body "自動で作成。検査に通れば取り込まれる。"
+          case "$BRANCH" in
+            */trial-*) echo "試験用のブランチなので auto-merge しない" ;;
+            *) gh pr merge --repo "$GITHUB_REPOSITORY" "$BRANCH" --auto --squash ;;
+          esac

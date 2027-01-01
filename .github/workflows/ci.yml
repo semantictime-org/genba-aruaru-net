@@ -1,0 +1,31 @@
+name: ci
+
+# 人の承認はない。この検査に通れば、自動で取り込まれて公開される。
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  ci-required:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - uses: actions/cache@v6
+        with:
+          path: node_modules/.astro/fonts
+          key: astro-fonts-${{ hashFiles('astro.config.ts') }}
+          restore-keys: astro-fonts-
+      - run: npm run check
